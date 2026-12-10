@@ -61,9 +61,8 @@ export class HomePage implements OnInit {
     this.error.set(null);
 
     const name = this.anglerForm.getRawValue().name;
-    const userId = this.userService.getUserId();
 
-    this.anglerService.createAngler({ user: userId, name }).subscribe({
+    this.anglerService.createAngler({ name }).subscribe({
       next: (profile) => {
         this.angler.set(profile);
         this.creating.set(false);
