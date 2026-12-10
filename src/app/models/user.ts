@@ -10,19 +10,19 @@ export interface User {
   updatedAt: string;
 }
 
-export interface LoginRequest {
-  email: string;
-  password: string;
+// what the API returns after a successful login
+export interface AuthResponse {
+  token: string;
+  user: User;
 }
 
-export interface RegisterRequest {
+export interface RegisterUserDto {
   name: string;
   email: string;
   password: string;
 }
 
-// what the API returns after a successful login
-export interface AuthResponse {
-  token: string;
-  user: User;
+export interface LoginUserDto {
+  email: string;
+  password: string;
 }
