@@ -6,10 +6,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { LoginRequest } from '../models/user';
+import { LoginUserDto } from '../models/user';
 import { UserService } from '../Service/user.service';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-login-form',
@@ -21,6 +23,10 @@ export class LoginForm {
   private formbuilder = inject(FormBuilder);
   private router = inject(Router);
   private userService = inject(UserService);
+  private snackBar = inject(MatSnackBar);
+  readonly submitting = signal(false);
+
+  returnUrl = '/home';
   loggingIn = signal(false);
   loginError = signal<string | null>(null);
   hidePassword = signal(true);
@@ -30,29 +36,25 @@ export class LoginForm {
     password: ['', [Validators.required, Validators.maxLength(64)]],
   });
 
-  onSubmit() {
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
-      return;
-    }
+  onSubmit(): void {
+    if (this.loginForm.invalid) return;
 
-    const credentials: LoginRequest = this.loginForm.getRawValue();
+    const { email, password } = this.loginForm.getRawValue();
+    const userCredentials : LoginUserDto = {email,  password}
+    this.submitting.set(true);
 
-    this.loggingIn.set(true);
-    this.loginError.set(null);
-
-    console.log(credentials);
-
-    this.userService.login(credentials).subscribe({
-      next: (response) => {
-        this.userService.saveToken(response.token);
-        this.loggingIn.set(false);
-        this.router.navigate(['/home']); // Navigate to the home page after successful login
-      },
-      error: (err:Error) => {
-        this.loggingIn.set(false);
-        this.loginError.set(err.message);
-      },
+    this.userService
+      .login(userCredentials)
+      .pipe(finalize(() => this.submitting.set(false)))
+      .subscribe({
+        next: () => this.router.navigateByUrl(this.returnUrl),
+        error: () => this.openErrorSnackBar('Incorrect email or password')
+      });
+  }
+    private openErrorSnackBar(message: string): void {
+    this.snackBar.open(message, 'Dismiss', {
+      duration: 15000,               // how long the snackbar stays visible (ms)
+      panelClass: ['error-snackbar'] // define this class in styles.scss
     });
   }
 }
