@@ -12,6 +12,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { finalize } from 'rxjs/operators';
+import { input } from '@angular/core';
 
 @Component({
   selector: 'app-login-form',
@@ -26,7 +27,7 @@ export class LoginForm {
   private snackBar = inject(MatSnackBar);
   readonly submitting = signal(false);
 
-  returnUrl = '/home';
+  returnUrl = input<string>('/home'); // default return URL if none is provided
   loggingIn = signal(false);
   loginError = signal<string | null>(null);
   hidePassword = signal(true);
@@ -47,7 +48,7 @@ export class LoginForm {
       .login(userCredentials)
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
-        next: () => this.router.navigateByUrl(this.returnUrl),
+        next: () => this.router.navigateByUrl(this.returnUrl()),
         error: () => this.openErrorSnackBar('Incorrect email or password')
       });
   }
