@@ -6,14 +6,6 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
-  createdAt: string;
-  updatedAt: string;
-}
-
-// what the API returns after a successful login
-export interface AuthResponse {
-  token: string;
-  user: User;
 }
 
 export interface RegisterUserDto {
