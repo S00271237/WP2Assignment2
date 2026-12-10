@@ -20,6 +20,6 @@ export const appConfig: ApplicationConfig = {
     }),
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(withInterceptors([AuthInterceptor, errorInterceptor]))
+    provideHttpClient(withInterceptors([errorInterceptor, AuthInterceptor]))
   ]
 };
