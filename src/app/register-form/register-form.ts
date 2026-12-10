@@ -13,6 +13,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
+import { RegisterUserDto } from '../models/user';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { input } from '@angular/core';
 
 @Component({
   selector: 'app-register-form',
@@ -33,6 +36,10 @@ export class RegisterForm {
   private formbuilder = inject(FormBuilder);
   private router = inject(Router);
   private userService = inject(UserService);
+  private snackBar = inject(MatSnackBar);
+  saving = signal(false);
+  saveError = signal<string | null>(null);
+  readonly id = input<string>();
 
   hidePassword = signal(true);
   registering = signal(false);
@@ -46,26 +53,33 @@ registerForm = this.formbuilder.nonNullable.group({
   });
 
   onSubmit() {
-    if (this.registerForm.invalid) {
-      this.registerForm.markAllAsTouched();
-      return;
-    }
-
-    const registerData = this.registerForm.getRawValue();
-
-    this.registering.set(true);
-    this.registerError.set(null);
-
-    console.log(registerData);
-
-    this.userService.register(registerData).subscribe({
-      next: () => {
-        this.registering.set(false);
-        this.router.navigate(['/login']); // Navigate to the login page after successful registration
+      if(this.registerForm.invalid) {
+        this.registerForm.markAllAsTouched();
+        return;
+      }
+      
+  
+      const { name, email, password } = this.registerForm.getRawValue();
+      const newUser: RegisterUserDto = { name, email, password };
+  
+      this.saving.set(true);
+      this.saveError.set(null);
+  
+      const id = this.id();
+  
+      const request = this.userService.addUser(newUser)
+  
+      request.subscribe({
+          next: (response) => {
+          this.snackBar.open(`${newUser.name} ${newUser.email} saved`, 'Close', { duration: 10000 });
+          console.log('Car added successfully:', response);
+          this.router.navigate(['/cars']);
+        },
+  
+      error: (err: Error) => {
+        this.saveError.set(err.message);
+        this.saving.set(false);
       },
-      error: (error) => {
-        this.registering.set(false);
-        this.registerError.set(error.error.message || 'Registration failed. Please try again.');
-      },
-    });
-}}
+      });
+  }
+}

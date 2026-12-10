@@ -3,7 +3,7 @@
 
   <span class="spacer"></span>
 
-  @if (userService.isLoggedIn()) {
+  @if (userService.isAuthenticated()) {
     <a matButton routerLink="/home">Home</a>
     <button matButton="outlined" type="button" (click)="logout()">Log out</button>
   } @else {
