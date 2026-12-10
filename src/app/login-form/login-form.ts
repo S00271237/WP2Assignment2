@@ -48,7 +48,7 @@ export class LoginForm {
       .login(userCredentials)
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
-        next: () => this.router.navigateByUrl(this.returnUrl()),
+        next: () => this.router.navigateByUrl(this.returnUrl() ?? '/home'),
         error: () => this.openErrorSnackBar('Incorrect email or password')
       });
   }
