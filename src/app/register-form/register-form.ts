@@ -71,9 +71,9 @@ registerForm = this.formbuilder.nonNullable.group({
   
       request.subscribe({
           next: (response) => {
+          this.snackBar.open(`${newUser.name} registered, please log in`, 'Close', { duration: 10000 });
           this.snackBar.open(`${newUser.name} ${newUser.email} saved`, 'Close', { duration: 10000 });
-          console.log('Car added successfully:', response);
-          this.router.navigate(['/cars']);
+          this.router.navigate(['/login']);
         },
   
       error: (err: Error) => {
