@@ -9,7 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { AnglerService } from '../Service/angler';
-import { toLocalInput } from '../utils/session-form';
+import { toLocalInput, WATER_BODIES } from '../utils/session-form';
 import { endAfterStart } from '../utils/session-form';
 
 @Component({
@@ -23,7 +23,7 @@ export class NewSession implements OnInit {
   private anglerService = inject(AnglerService);
   private router = inject(Router);
 
-  waterBodies = ['Lake', 'River', 'Sea'];
+  waterBodies = WATER_BODIES;
 
   anglerId = signal<string | null>(null);
   saving = signal(false);

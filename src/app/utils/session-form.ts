@@ -1,9 +1,9 @@
 import { AbstractControl, ValidationErrors } from '@angular/forms';
+import { formatDate } from '@angular/common';
 
-// Turns a Date into the "YYYY-MM-DDTHH:mm" format a datetime-local input needs
+// Converts a Date object to a string suitable for the value of an <input type="datetime-local">
 export function toLocalInput(date: Date): string {
-  const offset = date.getTimezoneOffset() * 60000;
-  return new Date(date.getTime() - offset).toISOString().slice(0, 16); // ai helped here
+  return formatDate(date, "yyyy-MM-dd'T'HH:mm", 'en-US');
 }
 
 // checks the end time is after the start time
